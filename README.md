@@ -71,9 +71,22 @@ flowchart LR
 npm install
 ```
 
-### 2. 環境変数の設定
+### 2. Supabaseプロジェクトの作成
 
-`.env.local.example` をコピーして `.env.local` を作成し、値を設定してください。
+1. [supabase.com](https://supabase.com) にログインし、「New Project」を作成(リージョンは `ap-northeast-1` 推奨)
+2. プロジェクト作成完了後、左メニュー **Project Settings → API** を開き、以下をコントロールパネルからコピー(この場でメモ・共有・コミットはしない)
+   - **Project URL** → `SUPABASE_URL` に対応
+   - **service_role key**(`anon key`ではない点に注意) → `SUPABASE_SERVICE_ROLE_KEY` に対応
+3. 左メニュー **SQL Editor** を開き、[`docs/supabase-schema.sql`](docs/supabase-schema.sql) の内容をそのまま貼り付けて実行し、`csv_imports` / `sales_transactions` / `ai_analyses` の3テーブルを作成する
+   - このアプリはservice role keyでのみアクセスするため、RLS(Row Level Security)の設定は不要です
+
+### 3. Claude APIキーの取得
+
+[platform.claude.com](https://platform.claude.com) の Console から API キーを発行し、`ANTHROPIC_API_KEY` に対応する値として控えておく(同様にコミットしない)。
+
+### 4. 環境変数の設定(ローカル開発用)
+
+`.env.local.example` をコピーして `.env.local` を作成し、上記で取得した値を設定してください。**`.env.local` は `.gitignore` 済みでGitに含まれません。**
 
 ```bash
 cp .env.local.example .env.local
@@ -85,17 +98,38 @@ cp .env.local.example .env.local
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabaseのservice role key(サーバー側のみで使用) |
 | `ANTHROPIC_API_KEY` | Claude APIキー |
 
-### 3. Supabaseのテーブル作成
+> ⚠️ これらの値をコード・README・Issue・コミットメッセージなど、Gitで管理される場所に書き込まないでください。値は `.env.local`(ローカル)またはVercelの環境変数設定(本番、次項)にのみ保存します。
 
-[`docs/supabase-schema.sql`](docs/supabase-schema.sql) をSupabaseのSQL Editorで実行し、`csv_imports` / `sales_transactions` / `ai_analyses` テーブルを作成してください。
-
-### 4. 開発サーバー起動
+### 5. 開発サーバー起動
 
 ```bash
 npm run dev
 ```
 
 [http://localhost:3000](http://localhost:3000) で確認できます。CSVフォーマットは [`docs/csv-format.md`](docs/csv-format.md) を参照してください。
+
+### 6. 本番環境(Vercel)への環境変数設定
+
+本番デプロイはVercelのGitHub連携により `main` ブランチへのpushで自動反映されます(詳細は下記CI/CDを参照)。データ機能を本番で動かすには、Vercel側にも環境変数の設定が必要です。
+
+**方法A: Vercelダッシュボードから設定(推奨)**
+
+1. [vercel.com](https://vercel.com) の対象プロジェクト → **Settings → Environment Variables** を開く
+2. `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `ANTHROPIC_API_KEY` の3つを、それぞれ **Production** 環境に対して追加(値はダッシュボード上で直接入力し、他の場所には貼り付けない)
+3. 保存後、**Deployments** タブから最新デプロイを **Redeploy**(または次回pushで自動反映)
+
+**方法B: Vercel CLIから設定**
+
+ローカルのターミナルで対話的に実行してください(値の入力を求められます。この値をチャットやコード上に貼り付ける必要はありません)。
+
+```bash
+vercel env add SUPABASE_URL production
+vercel env add SUPABASE_SERVICE_ROLE_KEY production
+vercel env add ANTHROPIC_API_KEY production
+vercel --prod   # 再デプロイして反映
+```
+
+設定状況は `vercel env ls production` で確認できます(値は表示されず、変数名のみ一覧表示されます)。
 
 ### テスト・ビルド
 
@@ -119,13 +153,14 @@ npm run build       # 本番ビルド
 
 **本番URL**: https://case8-sales-dashboard.vercel.app
 
-> 本番環境で全機能(CSVアップロード・KPI表示・AI分析)を動作させるには、Vercelプロジェクトの環境変数に `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `ANTHROPIC_API_KEY` を設定してください(現時点は未設定のため、データ取得系APIはエラーになります)。
+> 本番環境で全機能(CSVアップロード・KPI表示・AI分析)を動作させるには、Vercelプロジェクトの環境変数に `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `ANTHROPIC_API_KEY` を設定してください(現時点は未設定のため、データ取得系APIはエラーになります)。設定手順は上記「6. 本番環境(Vercel)への環境変数設定」、必要な作業の全体像は [`docs/production-checklist.md`](docs/production-checklist.md) を参照してください。
 
 ## 設計ドキュメント
 
 - [`docs/step2-design.md`](docs/step2-design.md) — Step2設計書(確定要件・MVP範囲・画面構成案・KPI計算式)
 - [`docs/csv-format.md`](docs/csv-format.md) — CSVフォーマット仕様・バリデーションルール
 - [`docs/supabase-schema.sql`](docs/supabase-schema.sql) — DBスキーマ定義
+- [`docs/production-checklist.md`](docs/production-checklist.md) — 本番環境セットアップ チェックリスト
 
 ## 今後の拡張予定(Phase 2)
 
