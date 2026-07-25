@@ -1,0 +1,24 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parseAiAnalysisResponse > 正常なJSON構造をパースできる(スナップショット) 1`] = `
+{
+  "actions": [
+    {
+      "description": "ボトムスの原価構成を見直す",
+      "priority": "high",
+    },
+    {
+      "description": "トップスの在庫を積み増す",
+      "priority": "mid",
+    },
+  ],
+  "concerns": [
+    "ボトムスの粗利率が低下傾向",
+  ],
+  "highlights": [
+    "トップスカテゴリの売上が伸長",
+    "リピート率が改善",
+  ],
+  "summary": "今月の売上は前月比+8.2%と好調に推移しました。",
+}
+`;
