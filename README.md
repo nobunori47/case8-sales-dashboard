@@ -114,7 +114,12 @@ npm run build       # 本番ビルド
 2. Lint (ESLint)
 3. Test (Vitest — KPI/CSV/AI分析結果のスナップショットテスト)
 4. Build (`next build`)
-5. (mainへのpush時のみ) Vercel本番デプロイ
+
+デプロイはVercelのGitHub連携により、`main`ブランチへのpushで自動的に本番反映されます(Vercel側のGitHub App経由。GitHub Actions側ではデプロイを行いません)。
+
+**本番URL**: https://case8-sales-dashboard.vercel.app
+
+> 本番環境で全機能(CSVアップロード・KPI表示・AI分析)を動作させるには、Vercelプロジェクトの環境変数に `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `ANTHROPIC_API_KEY` を設定してください(現時点は未設定のため、データ取得系APIはエラーになります)。
 
 ## 設計ドキュメント
 

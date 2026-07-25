@@ -52,29 +52,5 @@ jobs:
         run: |
           echo "::error::CIが失敗しました。失敗したステップ: TypeCheck=${{ steps.typecheck.outcome }}, Lint=${{ steps.lint.outcome }}, Test=${{ steps.test.outcome }}, Build=${{ steps.build.outcome }}"
 
-  deploy:
-    name: Deploy to Vercel (production)
-    needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install Vercel CLI
-        run: npm install -g vercel@latest
-
-      - name: Pull Vercel environment
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: Build for Vercel
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: Deploy to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+# デプロイはVercelのGitHub連携(mainへのpushで自動デプロイ)に一本化しているため、
+# このワークフローではデプロイを行わない。
