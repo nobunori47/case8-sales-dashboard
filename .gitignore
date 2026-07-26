@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# 講座提出用ローカル成果物(PDF等はコミットせず、Markdownを正本として管理)
+/step4-submit
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
